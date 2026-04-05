@@ -1,0 +1,5 @@
+id, name, lon, lat, terrain_file
+1, 深圳宝安, 113.88, 22.55, baoan.csv
+2, 深圳南山, 113.94, 22.51, nanshan.csv
+3, 广州南沙, 113.58, 22.75, nansha.csv
+4, 珠海淇澳, 113.65, 22.41, qi_ao.csv

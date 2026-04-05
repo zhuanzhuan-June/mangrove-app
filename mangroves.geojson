@@ -1,0 +1,61 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "name": "深圳宝安红树林" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [113.85, 22.53],
+          [113.90, 22.53],
+          [113.90, 22.57],
+          [113.85, 22.57],
+          [113.85, 22.53]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "name": "深圳南山红树林" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [113.92, 22.49],
+          [113.96, 22.49],
+          [113.96, 22.53],
+          [113.92, 22.53],
+          [113.92, 22.49]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "name": "广州南沙红树林" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [113.55, 22.73],
+          [113.61, 22.73],
+          [113.61, 22.77],
+          [113.55, 22.77],
+          [113.55, 22.73]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "name": "珠海淇澳红树林" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [113.62, 22.39],
+          [113.68, 22.39],
+          [113.68, 22.44],
+          [113.62, 22.44],
+          [113.62, 22.39]
+        ]]
+      }
+    }
+  ]
+}

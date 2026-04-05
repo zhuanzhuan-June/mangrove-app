@@ -1,0 +1,25 @@
+edition: 3.0.0
+name: mangrove-app
+access: "default"
+resources:
+  mangrove-app:
+    component: fc3
+    props:
+      region: cn-hangzhou
+      functionName: mangrove-app
+      description: 滨海绿盾 - 红树林消浪评估
+      runtime: python3.9
+      code: ./ 
+      handler: app.handler
+      memorySize: 1024
+      timeout: 60
+      environmentVariables:
+        PYTHONPATH: /code
+      triggers:
+        - triggerName: httpTrigger
+          triggerType: http
+          httpTrigger:
+            authType: anonymous
+            methods:
+              - GET
+              - POST

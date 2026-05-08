@@ -37,7 +37,6 @@ veg_df.columns = veg_df.columns.str.strip().str.replace('"', '').str.replace('�
 veg_df.rename(columns={veg_df.columns[0]: 'species'}, inplace=True)
 
 # ========== 植被水平分布范围（距离岸线，单位 m），岸线位于 x=20 m ==========
-# 根据你之前提供的第一个表格
 veg_horizontal = {
     "红海榄": (50, 500),
     "秋茄": (30, 350),
@@ -156,9 +155,7 @@ def plot_profile(interp_func, veg_name, runup_value=None):
         if x_start < x_end:
             mask_veg = (x >= x_start) & (x <= x_end)
             y_ground = elevation[mask_veg]
-            # 植被高度（从CSV中读取冠部高度）
             veg_height = veg_df[veg_df["species"] == veg_name].iloc[0]["冠部高度"]
-            # 每隔一定距离画一个矩形，避免太密
             step = 2
             indices = range(0, len(x[mask_veg]), step)
             for i in indices:
@@ -252,18 +249,6 @@ if st.sidebar.button("📊 计算地形特征"):
     except Exception as e:
         st.sidebar.error(f"插值出错：{e}")
 
-# 隐藏插值结果显示（注释掉）
-# if "terrain_feats" in st.session_state:
-#     tf = st.session_state["terrain_feats"]
-#     st.sidebar.info(f"""
-#     插值结果：
-#     - 水深_500m: {tf[0]:.2f} m
-#     - 水深_750m: {tf[1]:.2f} m
-#     - 100m坡度: {tf[2]:.4f}
-#     - 500m坡度: {tf[3]:.4f}
-#     - 1000m坡度: {tf[4]:.4f}
-#     """)
-
 st.sidebar.markdown("---")
 if st.sidebar.button("🚀 同时预测爬高与波高变化率", type="primary"):
     if "terrain_feats" not in st.session_state:
@@ -279,13 +264,18 @@ if st.sidebar.button("🚀 同时预测爬高与波高变化率", type="primary"
         except Exception as e:
             st.sidebar.error(f"预测出错：{e}")
 
-# ========== 主区域：彩色地形图 ==========
+# ========== 主区域：使用高德卫星图 ==========
 st.subheader("🗺️ 广东沿海区域地图")
-image_path = "dem_color.png"
-bounds = [[21.5, 112.5], [23.5, 114.5]]
-m = folium.Map(location=[22.5, 113.5], zoom_start=9, tiles=None)
-folium.raster_layers.ImageOverlay(image=image_path, bounds=bounds, opacity=0.9, name="彩色地形图", interactive=True, zindex=1).add_to(m)
 
+# 修改为高德卫星在线瓦片
+m = folium.Map(
+    location=[22.5, 113.5],
+    zoom_start=9,
+    tiles='https://webst01.is.autonavi.com/appmaptile?style=6&x={x}&y={y}&z={z}',
+    attr='高德卫星图'
+)
+
+# 经纬线网格（保持不变）
 longitudes = [113.0, 113.5, 114.0]
 latitudes = [22.0, 22.5, 23.0]
 lat_min, lat_max = 21.5, 23.5
@@ -297,6 +287,7 @@ for lat in latitudes:
     folium.PolyLine(locations=[(lat, lon_min), (lat, lon_max)], color='white', weight=1.5, opacity=0.6, dash_array='5,5').add_to(m)
     folium.map.Marker(location=[lat, lon_min-0.08], icon=folium.DivIcon(html=f'<div style="font-size: 10pt; color: white;">{lat}°N</div>')).add_to(m)
 
+# 研究点标记
 sites = [("宝安区", 22.562, 113.823), ("南山区", 22.517, 113.947), ("南沙区", 22.749, 113.607), ("淇澳岛", 22.418, 113.635)]
 for name, lat, lon in sites:
     folium.CircleMarker(location=[lat, lon], radius=12, popup=name, color='red', fill=True, fill_color='red', fill_opacity=0.6, weight=3, tooltip=name).add_to(m)
@@ -327,7 +318,6 @@ if "last_runup" in st.session_state:
         st.info(f"✨ 最新预测结果：在植被 **{veg_name}** 条件下，波浪爬高为 **{st.session_state['last_runup']:.2f} 米**，波高变化率为 **{rate:.2%}**")
     else:
         st.info(f"✨ 最新预测结果：在植被 **{veg_name}** 条件下，波浪爬高为 **{st.session_state['last_runup']:.2f} 米**")
-# 将下面这段代码添加到 app.py 的最后
 
 # 为了兼容阿里云函数计算的 WSGI 接口
 def handler(environ, start_response):
@@ -336,19 +326,14 @@ def handler(environ, start_response):
     import sys
     import threading
 
-    # 启动 Streamlit 服务器
     def run_streamlit():
         sys.argv = ["streamlit", "run", "app.py", "--server.port", "9000", "--server.address", "0.0.0.0"]
         run("app.py", "127.0.0.1", 9000, load_config_options([]), [], is_hello=False)
 
     thread = threading.Thread(target=run_streamlit)
     thread.start()
-
-    # 等待 Streamlit 启动
     import time
     time.sleep(3)
-
-    # 转发请求
     request = Request(environ)
     response = Response("OK", status=200, content_type='text/plain')
     return response(environ, start_response)
